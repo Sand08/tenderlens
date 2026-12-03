@@ -1,0 +1,29 @@
+services:
+  db:                                   # Postgres: stores the mock ERP data (contract cards)
+    image: postgres:16                  # pinned major version
+    container_name: tenderlens-db
+    environment:
+      POSTGRES_USER: tenderlens
+      POSTGRES_PASSWORD: tenderlens     # dev only; moves to .env later
+      POSTGRES_DB: tenderlens
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tenderlens"]
+      interval: 5s
+      retries: 5
+
+  qdrant:                               # Qdrant: the vector DB for hybrid search + filters
+    image: qdrant/qdrant:v1.13.4        # pinned version, not "latest"
+    container_name: tenderlens-qdrant
+    ports:
+      - "6333:6333"                     # REST API + dashboard
+      - "6334:6334"                     # gRPC (faster client connection)
+    volumes:
+      - qdrantdata:/qdrant/storage
+
+volumes:
+  pgdata:
+  qdrantdata:
